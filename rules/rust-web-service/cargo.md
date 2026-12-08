@@ -9,5 +9,5 @@
 
 ## Verification
 
-- Run the package's required formatting, build, test, and lint checks. Prefer locked Cargo resolution when checking an application with an existing lockfile. Use `cargo test --test <target>` for a focused integration target; a top-level `.rs` file in `tests/` is a separate target.
+- Use locked Cargo resolution for checks that resolve dependencies when the application has a lockfile. Use `cargo test --test <target>` for a focused integration target; a top-level `.rs` file in `tests/` is a separate target.
 - During bootstrap, keep generated build output in a fresh, approved temporary directory and leave pre-existing `target/` untouched. During read-only review, skip commands that would write generated files. Report skipped checks and why.

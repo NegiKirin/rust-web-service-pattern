@@ -1,29 +1,27 @@
 # Rust Web Service Pattern
 
-`rust-web-service-pattern` is a Claude Code skill for starting, extending, and reviewing Rust web services. It helps the agent decide where code belongs, which dependencies a change needs, and what to test. It is not a web framework or a runnable service template.
+`rust-web-service-pattern` provides a Claude Code skill for bootstrapping and reviewing Rust web services, plus separate project rules for everyday development. It is not a web framework or a runnable service template.
 
 ## Choose a mode
 
 | Mode | Use it when | What to expect |
 | --- | --- | --- |
 | `bootstrap` | Starting a standalone service in a directory without a `Cargo.toml` that is not inside an existing Cargo package or workspace. | An approval request showing the resolved path and exact file list, followed by a minimal Cargo package and project-local guidance. |
-| `develop` | Adding or fixing behavior in an existing service. | A focused test and the smallest change that makes it pass. The skill keeps the project's existing stack and architecture decisions unless a migration is requested. |
 | `review` | Checking an existing service or proposed change without modifying it. | Findings ordered by severity with file and line evidence, plus a report of what could not be verified. |
 
 ## Install and run
 
-1. Copy [`SKILL.md`](SKILL.md), [`references/`](references/), and [`rules/`](rules/) together into one of these locations:
+1. Copy [`SKILL.md`](SKILL.md) and [`references/`](references/) together into one of these locations:
    - **Personal:** `~/.claude/skills/rust-web-service-pattern/`
    - **Project-local:** `.claude/skills/rust-web-service-pattern/` in the project that hosts the skill.
 2. In Claude Code, invoke the skill manually with an **absolute path to the target repository**, followed by exactly one mode. The target is the service you want to work on, not this skill bundle.
 
 ```text
 /rust-web-service-pattern /absolute/path/to/new-service bootstrap
-/rust-web-service-pattern /absolute/path/to/existing-service develop
 /rust-web-service-pattern /absolute/path/to/existing-service review
 ```
 
-For `develop`, describe the behavior you want to add or fix. For `review`, say which change or boundary you want checked. Installing the skill does not modify the target or install its rules; `bootstrap` copies the rules only after approval.
+For `review`, say which change or boundary you want checked.
 
 ## What bootstrap leaves behind
 
@@ -33,19 +31,20 @@ For `develop`, describe the behavior you want to add or fix. For `review`, say w
 ├── Cargo.lock
 ├── src/
 │   ├── lib.rs
-│   └── main.rs
-├── docs/
-│   └── architecture.md
-└── .claude/rules/rust-web-service/
-    ├── general.md
-    ├── architecture.md
-    ├── logging.md
-    └── cargo.md
+│   ├── main.rs
+│   ├── api/v1/routes/
+│   ├── domain/{entities,services,repositories}/
+│   ├── infrastructure/{config,external,db}/
+│   └── shared/
+├── docs/architecture.md
+└── tests/README.md
 ```
 
-Bootstrap creates one Rust Edition 2024 package with a binary, a library, and a Cargo-generated lockfile. It adds no external dependencies, empty feature modules, or HTTP server. It proposes `.gitignore` only if needed to ignore `target/`. Compatible files stay as they are; edits to existing files and any temporary directory needed for Cargo checks require separate approval.
+Bootstrap creates one Rust Edition 2024 package with binary and library targets and a Cargo-generated lockfile. The starter directories contain `mod.rs` files; see the [exact file inventory](references/cargo-bootstrap.md#proposed-bootstrap-file-list). Bootstrap adds no external dependencies, HTTP server, database implementation, or sample feature. It proposes `.gitignore` only if needed to ignore `target/`. Compatible files stay as they are; edits to existing files and any temporary directory needed for Cargo checks require separate approval.
 
-The four copied rules state their guidance directly, so later sessions in the target project can use it without invoking the skill again. They guide the agent; they do not enforce architecture or replace tests.
+## Everyday development without the skill
+
+Bootstrap does not install rules. Copy the four files from [`rules/rust-web-service/`](rules/rust-web-service/) into the target's `.claude/rules/rust-web-service/` once, then open a session in the target and request features or fixes normally. When upgrading an earlier installation, replace its old `general.md` with `service-runtime.md` rather than keeping both. These rules cover Rust web service boundaries and complement the target's own development policies; they do not require ECC.
 
 ## What the guidance covers
 

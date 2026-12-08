@@ -1,16 +1,15 @@
 ---
 name: rust-web-service-pattern
 description: >-
-  Bootstrap, develop, or review a Rust web service in an explicitly named
-  repository. Invoke manually with a target path and one flow: bootstrap,
-  develop, or review.
+  Bootstrap or review a Rust web service in an explicitly named repository.
+  Invoke manually with a target path and either bootstrap or review.
 disable-model-invocation: true
-argument-hint: "<repo-path> <bootstrap|develop|review>"
+argument-hint: "<repo-path> <bootstrap|review>"
 ---
 
 # Rust web service
 
-Use the documented invocation order `/rust-web-service-pattern <absolute-repo-path> <bootstrap|develop|review>`. Require the user to name the target repository and exactly one flow. Resolve the target to a canonical absolute path and display it before any write. Write only approved paths inside that target. For bootstrap Cargo commands, the sole exception is one fresh temporary directory with its own explicit approval. Read the target's existing guidance, Cargo files, and relevant ADRs before deciding anything.
+Use the documented invocation order `/rust-web-service-pattern <absolute-repo-path> <bootstrap|review>`. Require the user to name the target repository and exactly one flow. Resolve the target to a canonical absolute path and display it before any write. Write only approved paths inside that target. For bootstrap Cargo commands, the sole exception is one fresh temporary directory with its own explicit approval. Read the target's existing guidance, Cargo files, and relevant ADRs before deciding anything.
 
 ## Guardrails
 
@@ -28,25 +27,14 @@ Choose exactly one flow from the user's input. If the flow is missing or ambiguo
 
 ### Bootstrap
 
-1. Read the [Cargo bootstrap reference](references/cargo-bootstrap.md). Verify that all four rule templates listed there are readable under `rules/rust-web-service/` next to this `SKILL.md`; stop before writing if any is missing or unreadable. Inspect the target for manifests, existing sources, ignore rules, agent guidance, and relevant ADRs.
-2. Stop without writing if the target has `Cargo.toml` or is inside an existing Cargo package or workspace. Explain the reason and offer `develop` or `review` for the existing project. Also stop before initializing if required writes cannot be confined to the approved paths.
+1. Read the [Cargo bootstrap reference](references/cargo-bootstrap.md) for the scaffold inventory and the [architecture reference](references/architecture.md) for module responsibilities. Inspect the target for manifests, existing sources, ignore rules, agent guidance, and relevant ADRs. Bootstrap does not require bundled rule templates and leaves the target's `.claude/rules/` unchanged.
+2. Stop without writing if the target has `Cargo.toml` or is inside an existing Cargo package or workspace. Explain the reason. For the existing project, suggest a normal coding request or offer `review` for read-only inspection. Also stop before initializing if required writes cannot be confined to the approved paths.
 3. Display the canonical target path and exact files to create. Check effective ignore rules before listing `.gitignore`. Show any edit to an existing file as a separate diff; approval of new files does not approve that edit. Include any temporary build-output directory in the approval request, separately from the files to deliver.
-4. After approval, follow the Cargo bootstrap reference to create one Edition 2024 package with binary and library targets, a Cargo-generated lockfile, and no external dependencies.
-5. Copy the four approved rule templates from the bundled `rules/rust-web-service/` directory to the target's `.claude/rules/rust-web-service/`, keeping each filename as listed in the Cargo bootstrap reference. Each installed rule states its guidance directly without referring to other documents. Separately, use the [architecture reference](references/architecture.md) to draft `docs/architecture.md` with module responsibilities, dependency direction, default SQL placement, the documented existing-repo exception, dependency defaults, and tests by boundary. Preserve compatible files and stop on conflicts.
+4. After approval, follow the Cargo bootstrap reference to create one Edition 2024 package with binary and library targets, a Cargo-generated lockfile, and the module scaffold without external dependencies.
+5. Use the architecture reference to draft `docs/architecture.md` with module responsibilities, dependency direction, default SQL placement, the documented existing-repo exception, dependency defaults, and tests by boundary. Preserve compatible files and stop on conflicts.
 6. Run the bootstrap checks in the Cargo reference. Confine build output to the approved temporary directory, remove that directory after the checks, and report each result or reason for skipping. The `review` flow remains read-only.
 
 Completion: only approved deliverables and separately approved edits remain, existing build output is unchanged, and no temporary output remains. Cargo metadata should confirm one package with both targets and no external dependencies; report any verification that could not be completed.
-
-### Develop
-
-1. Read target guidance and relevant architecture decisions. Identify the requested behavior and its public seam before editing.
-2. Before writing code, apply the reference routing below. Choose tests for each affected boundary; apply production patterns only where the behavior requires them.
-3. Write a failing behavior test first, then the smallest implementation, then rerun the focused and relevant repository checks. Do not refactor unrelated code.
-4. For new HTTP, default to `axum`, `tokio`, `tracing`, and `tracing-subscriber`; add `serde` for serialization, `tower-http` for required middleware, and `sqlx` only after SQL is chosen. Verify crate versions, features, and MSRV against current official docs at implementation time.
-5. Keep handlers at the HTTP boundary, use cases free of framework and driver types, and repository interfaces on the business side when starting new SQL work. Preserve the existing stack and SQL placement unless the user requests a migration.
-6. When the logging reference applies, implement its completion event and verify serialized output at the affected boundary using its acceptance tests.
-
-Completion: the requested behavior has a focused test, the smallest in-scope diff, dependency decisions are evidenced, and checks plus skipped checks are reported.
 
 ### Review
 
