@@ -9,16 +9,34 @@ Use this reference for `bootstrap` or when deciding whether a target is already 
 - Start a new service as one package with `src/lib.rs` and `src/main.rs`. Use a workspace only for a real independent build, dependency, ownership, release, or binary boundary.
 - Set `edition = "2024"` explicitly. Do not invent `rust-version` until an MSRV policy is chosen and checked.
 - An application commits `Cargo.lock`. `target/` is build output and belongs in `.gitignore`.
-- Add feature directories only with their first real module; do not create empty directories.
+- Scaffold the module directories below. Add feature-specific files only when implementing their first real behavior.
 
 ## Proposed bootstrap file list
 
-Display the canonical target path and list only the files that will be created. The standard deliverables are `Cargo.toml`, `Cargo.lock`, `src/main.rs`, `src/lib.rs`, `docs/architecture.md`, and these rule files, copied from the bundle's `rules/rust-web-service/` directory by matching filename:
+Display the canonical target path and list only the files that will be created. Use this inventory for a fresh target:
 
-- `.claude/rules/rust-web-service/general.md`
-- `.claude/rules/rust-web-service/architecture.md`
-- `.claude/rules/rust-web-service/logging.md`
-- `.claude/rules/rust-web-service/cargo.md`
+```text
+Cargo.toml
+Cargo.lock
+src/main.rs
+src/lib.rs
+src/api/mod.rs
+src/api/v1/mod.rs
+src/api/v1/routes/mod.rs
+src/domain/mod.rs
+src/domain/entities/mod.rs
+src/domain/services/mod.rs
+src/domain/repositories/mod.rs
+src/infrastructure/mod.rs
+src/infrastructure/config/mod.rs
+src/infrastructure/external/mod.rs
+src/infrastructure/db/mod.rs
+src/shared/mod.rs
+docs/architecture.md
+tests/README.md
+```
+
+Declare the four top-level modules in `src/lib.rs` and each scaffolded child in its parent's `mod.rs`. Keep declarations private unless an actual caller needs access. Use a module doc comment to describe the responsibility of each leaf module. Use `tests/README.md` to explain where integration tests belong; do not add a dummy test. Leave `router.rs`, `logging.rs`, `pool.rs`, and feature files for their first implementation. Do not install or modify project rules as part of bootstrap.
 
 Preserve compatible existing files; propose any edits separately and wait for explicit approval. Check that planned write paths resolve inside the target.
 
@@ -30,7 +48,7 @@ Check the effective ignore rules for `target/`:
 
 ## Initialize
 
-Before requesting approval, validate the proposed Cargo package name; do not silently replace an invalid directory-derived name. Check existing sources for conflicts with the approved scaffold. After approval, run `cargo init --bin --edition 2024 --name <package-name> --vcs none` from the target only if its effects match the approved plan. Preserve compatible sources, add `src/lib.rs` if absent, and run `cargo generate-lockfile --offline` to generate a missing `Cargo.lock`; do not handwrite it. If a lockfile already exists, verify it with locked Cargo checks rather than rewriting it without approval. Check the `.gitignore` plan separately; do not rely on `--vcs none` to create it. Do not add dependencies or empty feature modules.
+Before requesting approval, validate the proposed Cargo package name; do not silently replace an invalid directory-derived name. Check existing sources for conflicts with the approved scaffold. After approval, run `cargo init --bin --edition 2024 --name <package-name> --vcs none` from the target only if its effects match the approved plan. Preserve compatible sources, add `src/lib.rs` if absent, and run `cargo generate-lockfile --offline` to generate a missing `Cargo.lock`; do not handwrite it. If a lockfile already exists, verify it with locked Cargo checks rather than rewriting it without approval. Check the `.gitignore` plan separately; do not rely on `--vcs none` to create it. Create the approved module scaffold without dependencies, an HTTP server, or feature implementations.
 
 ## Bootstrap checks
 

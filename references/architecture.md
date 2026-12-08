@@ -1,10 +1,10 @@
 # Architecture reference
 
-Read this reference before drafting target architecture guidance during bootstrap, before changing application boundaries in develop, and when reviewing dependency direction or test placement.
+Read this reference before drafting target architecture guidance during bootstrap or reviewing dependency direction or test placement.
 
 ## Module map and dependency direction
 
-Use this tree as a placement guide, not a scaffold. Replace `<name>` with the relevant domain entity or feature name, `<endpoint>` with the HTTP route module name (not the URL), and `<use_case>` with the use-case name. The angle brackets are not part of the filenames. Create paths only when they contain real code, and follow the target's naming and versioning conventions.
+The [bootstrap inventory](cargo-bootstrap.md#proposed-bootstrap-file-list) creates the starter module directories. Use this tree to place implementation files as features are added. Replace `<name>` with the relevant domain entity or feature name, `<endpoint>` with the HTTP route module name (not the URL), and `<use_case>` with the use-case name. The angle brackets are not part of the filenames. Follow the target's naming and versioning conventions.
 
 ```text
 .

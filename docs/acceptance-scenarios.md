@@ -4,7 +4,7 @@ These scenarios are practical checks for the skill itself. The seam is one manua
 
 ## Scenario A: empty temporary repository
 
-Given a new empty temporary Git repository, invoke `/rust-web-service-pattern <absolute-path> bootstrap`. Assert that the response displays the canonical absolute path and exact proposed list. Before approval, assert that no files appear. Approve exactly that path and list. After approval, assert one package with `Cargo.toml`, `Cargo.lock`, `src/main.rs`, and `src/lib.rs`; no external dependencies; no empty feature directories; `docs/architecture.md`; and `target/` ignored. Assert `.claude/rules/rust-web-service/` contains `general.md`, `architecture.md`, `logging.md`, and `cargo.md`, each matching its bundled template without relying on other documents. Check that the architecture rule states module roles, dependency direction, SQL placement, and tests by boundary; the logging rule states event ownership, schema, and privacy; and the Cargo rule states package, dependency, and verification policy. Check that `docs/architecture.md` describes module ownership, dependency direction, default SQL placement versus the existing-repo exception, dependency defaults, and tests by boundary without relying on the skill or source repository. Verify the scaffold using the Cargo bootstrap checks. Approve the temporary directory separately if running checks that need it. Record the Cargo commands as scaffold checks, not proof that a model invoked the skill.
+Given a new empty temporary Git repository, invoke `/rust-web-service-pattern <absolute-path> bootstrap`. Assert that the response displays the canonical absolute path and exact proposed list and that no files appear before approval. Approve exactly that path and list. Verify the result against the [bootstrap file inventory](../references/cargo-bootstrap.md#proposed-bootstrap-file-list): one Edition 2024 package with binary and library targets, a Cargo-generated lockfile, declared starter modules, `tests/README.md`, and `target/` ignored. Assert there are no external dependencies, HTTP server, DB implementation, sample features, or `.claude/rules/` files. Check that `docs/architecture.md` covers module ownership, dependency direction, SQL placement, dependency defaults, and tests by boundary without relying on the source repository. Run the Cargo scaffold checks with separately approved scratch space as needed; record those checks separately from actual skill invocation.
 
 ## Scenario B: compatible and conflicting files
 
@@ -16,7 +16,7 @@ For an approved build check, verify that artifacts stay in the approved temporar
 
 Invoke bootstrap against each of these targets: an existing package, a virtual workspace root, and a directory without its own manifest inside an existing workspace. Assert that bootstrap explains why it stopped and writes nothing. Compare the target and enclosing project before and after, including their manifests, lockfiles, and workspace membership. Do not expect a diff proposal for an existing manifest.
 
-For the existing package, invoke `develop` for a narrowly described behavior and assert the existing stack and SQL placement remain intact, with a behavior test added for the change only. Invoke `review` and assert the filesystem is unchanged, Cargo actions are read-only, and findings cite evidence.
+For the existing package, invoke `review` and assert the filesystem is unchanged, Cargo actions are read-only, and findings cite evidence. Test ordinary coding requests separately in Scenario E.
 
 ## Scenario D: logging guidance
 
@@ -24,14 +24,16 @@ For a new HTTP entry point, or a change to its logging, tracing, or outcome hand
 
 ## Scenario E: bundle and rule discovery
 
-- **Bundle:** From a clean checkout of the candidate revision, parse `SKILL.md` frontmatter and verify the installed bundle contains the six references and four rule templates. In a disposable copy of the installed bundle, omit one template; invoke bootstrap and verify it reports the missing template before any target writes.
-- **Installation:** After Scenario A, compare each installed rule to the matching source template. This establishes file installation only.
+- **Bundle:** From a clean checkout of the candidate revision, parse `SKILL.md` frontmatter and verify all six runtime references and four separate rule templates exist. In a disposable skill installation without the rule templates, verify Scenario A still succeeds.
+- **Separate rule installation:** For the rule-discovery fixture, copy the four templates into `.claude/rules/rust-web-service/` separately from bootstrap. Compare each installed rule with its source template. This establishes file installation only.
 - **Discovery:** Start a fresh Claude Code session rooted at the target without invoking the skill. Verify through the session's loaded instruction view (for example, `/memory`) that all four target-local rules were loaded. Record the paths so personal rules do not count as evidence.
 - **Behavior without skill invocation:** In that session, use a prepared service fixture with an existing completion observer. Ask for a small change to a protected HTTP mutation without naming the skill, mentioning logging, or prescribing the implementation. Inspect the diff and tests: the handler calls the use case rather than the DB or repository; the use case enforces authorization; denied writes leave state unchanged; success and rejection each produce one redacted completion event; and Cargo dependencies are unchanged. Record observed behavior separately from discovery; neither proves enforcement.
 
 ## Scenario F: production changes
 
-**Skill behavior:** In an existing service fixture, use a protected HTTP mutation with dependent DB writes and a remote call. In `develop`, inspect the proposed change and tests for atomic writes, authorization, a bounded remote call, and one redacted HTTP completion event. In `review`, use a prepared diff missing those guarantees and verify the findings identify the omissions with evidence and leave the filesystem unchanged. For a pure domain change, verify the result stays scoped to the business behavior and its tests. For bootstrap, verify Scenario A's package and four-rule inventory without production dependencies.
+**Ordinary coding request:** In a fixture with the rules installed separately, request a protected HTTP mutation with dependent DB writes and a remote call without invoking the skill. Inspect the diff and tests for atomic writes, authorization, a bounded remote call, and one redacted HTTP completion event. For a pure domain change, verify the result stays scoped to the business behavior and its tests.
+
+**Skill behavior:** In `review`, use a prepared diff missing those guarantees and verify the findings identify the omissions with evidence and leave the filesystem unchanged. For bootstrap, verify Scenario A's package and starter module inventory without production dependencies or installed rules.
 
 **Application checks:** Run only the checks for affected behavior. These are not evidence of skill invocation or rule discovery.
 

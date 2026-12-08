@@ -21,7 +21,7 @@ When a use case needs an external service, use a domain-owned interface with bus
 
 For new services, keep SQL adapters in `infrastructure/`. If an existing service intentionally keeps SQL and row/error mapping in `domain/repositories/` and pool setup in `infrastructure/db/`, preserve that layout for new repositories unless asked to migrate it. Each concrete repository receives the configured pool and owns its queries and mapping, not pool creation or business policy. Entities and use cases still must not depend on the implementation or driver types.
 
-Validate untrusted input at entry points and enforce business invariants in the domain. Parameterize SQL values. Handle or propagate failures explicitly and return stable responses without internal details. Route and worker code must handle recoverable errors instead of panicking through `unwrap()` or `expect()`.
+Map domain failures to stable HTTP responses without exposing driver or SDK details. Route and worker code must handle recoverable errors instead of panicking through `unwrap()` or `expect()`.
 
 ## Feature placement
 
