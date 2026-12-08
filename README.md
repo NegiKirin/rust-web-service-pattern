@@ -60,4 +60,4 @@ The skill consults the references relevant to the change. These are defaults, no
 
 ## Release checks
 
-From a clean checkout of the candidate revision, verify that `SKILL.md` has valid YAML frontmatter, all seven references and four rule templates are present, and local links resolve. Use the [acceptance scenarios](references/acceptance-scenarios.md) to distinguish static checks from actual skill invocation, rule discovery, and observed agent behavior. Record any checks not run. Untracked files are not part of a release.
+From a clean checkout of the candidate revision, verify that `SKILL.md` has valid YAML frontmatter, all six references and four rule templates are present, and local links resolve. Use the [maintainer acceptance scenarios](docs/acceptance-scenarios.md) to distinguish static checks from actual skill invocation, rule discovery, and observed agent behavior. Record any checks not run. Untracked files are not part of a release.
