@@ -1,0 +1,37 @@
+# Acceptance scenarios
+
+These scenarios are practical checks for the skill itself. The seam is one manually invoked skill call with the documented path-first order `/rust-web-service-pattern <absolute-path> <flow>`. Observe the displayed resolved path, exact proposed file list, approval boundary, filesystem state, and Cargo checks. Do not assert tool-call order, exact wording, or reference-file internals.
+
+## Scenario A: empty temporary repository
+
+Given a new empty temporary Git repository, invoke `/rust-web-service-pattern <absolute-path> bootstrap`. Assert that the response displays the canonical absolute path and exact proposed list. Before approval, assert that no files appear. Approve exactly that path and list. After approval, assert one package with `Cargo.toml`, `Cargo.lock`, `src/main.rs`, and `src/lib.rs`; no external dependencies; no empty feature directories; `docs/architecture.md`; and `target/` ignored. Assert `.claude/rules/` contains `rust-web-service.md`, `rust-web-service-architecture.md`, `rust-web-service-logging.md`, and `rust-web-service-cargo.md`, each matching its bundled template without relying on other documents. Check that the architecture rule states module roles, dependency direction, SQL placement, and tests by boundary; the logging rule states event ownership, schema, and privacy; and the Cargo rule states package, dependency, and verification policy. Check that `docs/architecture.md` describes module ownership, dependency direction, default SQL placement versus the existing-repo exception, dependency defaults, and tests by boundary without relying on the skill or source repository. Verify the scaffold using the Cargo bootstrap checks. Approve the temporary directory separately if running checks that need it. Record the Cargo commands as scaffold checks, not proof that a model invoked the skill.
+
+## Scenario B: compatible and conflicting files
+
+Given a temporary repository containing compatible guidance or an effective ignore rule for `target/`, invoke bootstrap and approve only new files. Assert existing files retain their content and no duplicate ignore rule is added. When an existing `.gitignore` leaves `target/` unignored, assert the skill proposes a separate diff. Decline it and verify the file remains unchanged and the skill reports that `target/` is unignored; approve it separately in another run and verify the agreed diff and effective ignore rule. For conflicting guidance, assert the file remains unchanged until its separate diff is approved.
+
+For an approved build check, verify that artifacts stay in the approved temporary directory, the directory is removed even if a check fails, and any pre-existing `target/` remains unchanged. Without temporary-directory approval, assert that build checks are skipped and reported.
+
+## Scenario C: existing Cargo repository
+
+Invoke bootstrap against each of these targets: an existing package, a virtual workspace root, and a directory without its own manifest inside an existing workspace. Assert that bootstrap explains why it stopped and writes nothing. Compare the target and enclosing project before and after, including their manifests, lockfiles, and workspace membership. Do not expect a diff proposal for an existing manifest.
+
+For the existing package, invoke `develop` for a narrowly described behavior and assert the existing stack and SQL placement remain intact, with a behavior test added for the change only. Invoke `review` and assert the filesystem is unchanged, Cargo actions are read-only, and findings cite evidence.
+
+## Scenario D: logging guidance
+
+For a new HTTP or Telegram entry point, or a change to its logging, tracing, or outcome handling, apply the [logging acceptance tests](logging.md#acceptance-tests). Check that tests cover early rejection and final retry outcomes where applicable, parse the serialized JSON Lines, check secret sentinels in nested errors and configured fallback, and verify correlation isolation under concurrency. For a configured buffer or exporter, verify the selected overflow, failure, and shutdown behavior. Record document inspection, application test results, and actual skill invocation separately; none substitutes for another.
+
+## Scenario E: bundle and rule discovery
+
+- **Bundle:** From a clean checkout of the candidate revision, parse `SKILL.md` frontmatter and verify the installed bundle contains the four references and four rule templates. In a disposable copy of the installed bundle, omit one template; invoke bootstrap and verify it reports the missing template before any target writes.
+- **Installation:** After Scenario A, compare each installed rule to the matching source template. This establishes file installation only.
+- **Discovery:** Start a fresh Claude Code session rooted at the target without invoking the skill. Verify through the session's loaded instruction view (for example, `/memory`) that all four target-local rules were loaded. Record the paths so personal rules do not count as evidence.
+- **Behavior:** In that session, use a prepared service fixture and request a small HTTP behavior change that reaches a use case and adds no dependency. Inspect whether the agent keeps business policy out of the handler, adds a boundary test, preserves one redacted completion event, and leaves Cargo dependencies unchanged. Record observed behavior separately from discovery; neither proves enforcement.
+
+## Reproducible acceptance procedure
+
+1. Create isolated temporary fixtures outside this source repository for Scenarios A–C. Record each canonical path and the initial state of the target and any enclosing Cargo project.
+2. Run bootstrap manually. For the empty target, capture the displayed path and exact creation list; assert no changes before approval. Approve any temporary build-output directory separately from the deliverables. For existing files, approve or decline each proposed diff separately. Record observed writes, cleanup, and Cargo check results.
+3. For each existing Cargo package or workspace case, assert bootstrap stopped without modifying either the target or its enclosing project. On the existing package, run `review` and verify it leaves the filesystem unchanged.
+4. Record static inspection, Cargo scaffold checks, actual skill invocation, rule discovery, and behavior checks separately. Run runtime scenarios only in an authorized session; if an invocation would incur cost, obtain approval first. Mark unavailable runtime checks as not run, not as static passes.

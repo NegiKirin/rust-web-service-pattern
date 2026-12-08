@@ -1,0 +1,26 @@
+# Rust web service architecture rules
+
+Apply these defaults to new modules. Preserve the existing stack and intentional boundaries; report conflicts before changing the affected area. Create a module only when it has real code.
+
+## Roles and dependency direction
+
+| Module | Role and boundary |
+| --- | --- |
+| `api/` | The router registers routes and middleware. Handlers own HTTP DTOs, validate transport input, call domain use cases, and map results to responses. They do not query repositories directly or decide business policy. |
+| `domain/entities/` | Owns business types and invariants. Does not depend on HTTP, database drivers, or adapters. |
+| `domain/services/` | Orchestrates use cases and business decisions using entities and repository interfaces. Does not depend on pools, SQL rows, concrete adapters, driver errors, or HTTP responses. |
+| `domain/repositories/` | Defines persistence interfaces with business inputs, outputs, and errors. Keep SQL and driver types out of this layer for new services. |
+| `infrastructure/` | Implements repository interfaces and owns SQL queries, row mapping, driver error translation, pool setup, configuration validation, logging setup, and external clients. |
+| `shared/` | Holds genuinely reusable helpers and types. Does not import application layers; feature-specific helpers stay with their owners. |
+| `src/lib.rs` | Declares modules and exposes only the API needed by the binary and external callers. Prefer private or `pub(crate)` items for internal code. |
+| `src/main.rs` | Wires configuration, logging, pools, clients, repositories, use cases, and router. Keep business decisions and SQL out of the binary. |
+
+Check imports and signatures: HTTP calls use cases; use cases depend on domain interfaces; infrastructure implements those interfaces. If an existing service intentionally keeps SQL and row/error mapping in `domain/repositories/` and the pool in `infrastructure/db/`, preserve that layout unless asked to migrate it. Entities and use cases still must not depend on the implementation or driver types.
+
+Validate untrusted input at entry points and enforce business invariants in the domain. Parameterize SQL values. Handle or propagate failures explicitly and return stable responses without internal details.
+
+## Tests by boundary
+
+- Put domain unit tests beside the code in `#[cfg(test)]` modules. Test invariants and use-case behavior; use a fake repository when testing application behavior that needs persistence.
+- Test SQL queries, row mapping, and error translation against a test database. Test HTTP validation, applicable authorization, status, and error mapping at the transport boundary.
+- Use package-root `tests/` for integration tests through the public API. Keep feature-specific fixtures with their tests. Use a subdirectory with `main.rs` for a multi-file test target and `tests/common/mod.rs` for helpers shared by multiple targets. Isolate external resources explicitly.
