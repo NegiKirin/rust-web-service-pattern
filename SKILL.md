@@ -19,7 +19,7 @@ Use the documented invocation order `/rust-web-service-pattern <absolute-repo-pa
 - Read the target state before proposing files. Bootstrap only an uninitialized, standalone target.
 - Preserve compatible existing files. For a conflicting file, show a separate diff and wait for explicit approval before applying it. Never replace an existing file wholesale.
 - Let decisions recorded in the target repository win over defaults here. If mandatory guidance conflicts or target documents disagree, report the conflict and stop the affected change.
-- Keep the change narrow. Add tests for changed behavior. Do not introduce a framework, database driver, Telegram client, OpenTelemetry exporter, workspace, empty module, or migration without a concrete requirement.
+- Keep the change narrow. Add tests for changed behavior. Do not introduce a framework, database driver, OpenTelemetry exporter, workspace, empty module, or migration without a concrete requirement.
 - Report each check as passed, failed, skipped, or not applicable. Label static/manual inspection separately from an actual invocation of this skill.
 
 ## Flow selection
@@ -40,7 +40,7 @@ Completion: only approved deliverables and separately approved edits remain, exi
 ### Develop
 
 1. Read target guidance and relevant architecture decisions. Identify the requested behavior and its public seam before editing.
-2. Before writing code that changes HTTP, SQL, or application modules, read the [architecture reference](references/architecture.md). Apply its placement and development rules and choose tests at the affected boundaries. Read the [logging reference](references/logging.md) before adding an HTTP or Telegram entry point or changing its logging, tracing, or outcome handling. Read the acceptance scenarios when verifying the skill itself.
+2. Before writing code, apply the reference routing below. Choose tests for each affected boundary; apply production patterns only where the behavior requires them.
 3. Write a failing behavior test first, then the smallest implementation, then rerun the focused and relevant repository checks. Do not refactor unrelated code.
 4. For new HTTP, default to `axum`, `tokio`, `tracing`, and `tracing-subscriber`; add `serde` for serialization, `tower-http` for required middleware, and `sqlx` only after SQL is chosen. Verify crate versions, features, and MSRV against current official docs at implementation time.
 5. Keep handlers at the HTTP boundary, use cases free of framework and driver types, and repository interfaces on the business side when starting new SQL work. Preserve the existing stack and SQL placement unless the user requests a migration.
@@ -52,7 +52,7 @@ Completion: the requested behavior has a focused test, the smallest in-scope dif
 
 1. Read-only inspect the target's guidance, Cargo metadata, changed files, tests, and relevant boundaries. Avoid write-producing Cargo actions; prefer metadata and inspection commands.
 2. Report findings with file and line evidence, ordered by severity. Check dependency direction manually; Cargo checks do not enforce module import direction within one crate.
-3. Check for missing behavior tests, accidental stack changes, unvalidated inputs, unsafe SQL construction, and leaked secrets. For observability changes, use the [logging reference](references/logging.md) to review outcome coverage, correlation, schema, privacy, and failure handling without running write-producing checks.
+3. Apply the reference routing below to the changed boundaries. Check for missing behavior tests, accidental stack changes, unvalidated inputs, unsafe SQL construction, and leaked secrets. Verify applicable production guarantees from the diff and existing evidence without running write-producing checks.
 4. Do not edit files. State what was inspected, what could not be verified, and which checks were or were not run. Label static/manual review as distinct from an actual skill invocation.
 
 Completion: the target filesystem is unchanged and every finding has evidence or is explicitly marked unverified.
@@ -62,8 +62,11 @@ Completion: the target filesystem is unchanged and every finding has evidence or
 Read only the references required by the active flow and its applicable steps:
 
 - Bootstrap or package/workspace decisions: [references/cargo-bootstrap.md](references/cargo-bootstrap.md)
-- New HTTP, SQL, or module boundaries: [references/architecture.md](references/architecture.md)
-- New HTTP/Telegram entry point or observability: [references/logging.md](references/logging.md)
+- Application modules, SQL writes, or atomic business operations: [Architecture](references/architecture.md).
+- HTTP routes, middleware, request lifecycle, or response handling: [HTTP](references/http.md).
+- Authentication, authorization, untrusted input, or public endpoints: [Security](references/security.md).
+- Remote dependencies, retries, workers, shutdown, or resource limits: [Reliability](references/reliability.md).
+- New HTTP entry points, or changes to logging, tracing, completion points, or outcome handling: [Logging](references/logging.md).
 - Acceptance and temporary-repository checks: [references/acceptance-scenarios.md](references/acceptance-scenarios.md)
 
 These references are bundled with the skill. Do not depend on paths in the source repository or on the skill being installed after the session.

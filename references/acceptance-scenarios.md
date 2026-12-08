@@ -20,14 +20,28 @@ For the existing package, invoke `develop` for a narrowly described behavior and
 
 ## Scenario D: logging guidance
 
-For a new HTTP or Telegram entry point, or a change to its logging, tracing, or outcome handling, apply the [logging acceptance tests](logging.md#acceptance-tests). Check that tests cover early rejection and final retry outcomes where applicable, parse the serialized JSON Lines, check secret sentinels in nested errors and configured fallback, and verify correlation isolation under concurrency. For a configured buffer or exporter, verify the selected overflow, failure, and shutdown behavior. Record document inspection, application test results, and actual skill invocation separately; none substitutes for another.
+For a new HTTP entry point, or a change to its logging, tracing, or outcome handling, apply the [logging acceptance tests](logging.md#acceptance-tests). Check that tests cover early rejection and final retry outcomes where applicable, parse the serialized JSON Lines, check secret sentinels in nested errors and configured fallback, and verify correlation isolation under concurrency. For a configured buffer or exporter, verify the selected overflow, failure, and shutdown behavior. Record document inspection, application test results, and actual skill invocation separately; none substitutes for another.
 
 ## Scenario E: bundle and rule discovery
 
-- **Bundle:** From a clean checkout of the candidate revision, parse `SKILL.md` frontmatter and verify the installed bundle contains the four references and four rule templates. In a disposable copy of the installed bundle, omit one template; invoke bootstrap and verify it reports the missing template before any target writes.
+- **Bundle:** From a clean checkout of the candidate revision, parse `SKILL.md` frontmatter and verify the installed bundle contains the seven references and four rule templates. In a disposable copy of the installed bundle, omit one template; invoke bootstrap and verify it reports the missing template before any target writes.
 - **Installation:** After Scenario A, compare each installed rule to the matching source template. This establishes file installation only.
 - **Discovery:** Start a fresh Claude Code session rooted at the target without invoking the skill. Verify through the session's loaded instruction view (for example, `/memory`) that all four target-local rules were loaded. Record the paths so personal rules do not count as evidence.
 - **Behavior:** In that session, use a prepared service fixture and request a small HTTP behavior change that reaches a use case and adds no dependency. Inspect whether the agent keeps business policy out of the handler, adds a boundary test, preserves one redacted completion event, and leaves Cargo dependencies unchanged. Record observed behavior separately from discovery; neither proves enforcement.
+
+## Scenario F: production changes
+
+**Skill behavior:** In an existing service fixture, use a protected HTTP mutation with dependent DB writes and a remote call. In `develop`, inspect the proposed change and tests for atomic writes, authorization, a bounded remote call, and one redacted HTTP completion event. In `review`, use a prepared diff missing those guarantees and verify the findings identify the omissions with evidence and leave the filesystem unchanged. For a pure domain change, verify the result stays scoped to the business behavior and its tests. For bootstrap, verify Scenario A's package and four-rule inventory without production dependencies.
+
+**Application checks:** Run only the checks for affected behavior. These are not evidence of skill invocation or rule discovery.
+
+| Boundary | Evidence |
+| --- | --- |
+| Transaction | A successful operation commits all writes. Intermediate and final write failures roll back prior changes. A commit failure never reports success. Concurrent requests preserve the invariant. |
+| HTTP | One completion event for success, malformed input, middleware rejection, and dependency failure. Multiple observations of the same failure produce one event. Exercise timeout or disconnect without fabricated status and body errors according to the chosen completion point. |
+| Security | Invalid credentials and denied object or tenant access are rejected; denied writes leave state unchanged. Applicable limits and redaction hold. |
+| Reliability | Retries fit the deadline and attempt cap; permanent failures are not retried. Ambiguous mutations are not blindly replayed. Applicable deduplication, saturation, readiness, and shutdown behavior match the configured policy. |
+| Logging | Parse serialized JSON Lines, verify field names and types against the selected schema, and test optional fields and redaction on affected paths. |
 
 ## Reproducible acceptance procedure
 

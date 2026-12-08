@@ -47,6 +47,14 @@ The `<endpoint>` handler maps the request to the input of `<use_case>`. The use 
 
 Preserve the existing SQL placement when the target intentionally places query execution and row/error mapping in `domain/repositories/` and pool setup in `infrastructure/db/`. In that layout, `infrastructure/db/` sets up and manages the pool, and the composition root passes it to the repository implementation. The repository does not open a pool or own business decisions; entities and services still depend only on business types and interfaces, never on driver types, the implementation, or infrastructure. Preserve this exception and the existing framework; do not migrate them implicitly. This is not the default for new services.
 
+## Transaction boundaries
+
+Define atomicity by business operation, not repository method count. When partial completion violates an invariant, execute dependent writes in one transaction. Prefer a narrow atomic repository operation over a generic Unit of Work. Keep transaction handles and driver errors behind the repository interface, even when preserving an existing SQL layout. Protect invariants under concurrent writes using database constraints, conditional updates, locking, or isolation suited to the invariant. Return success only after commit succeeds; a failed commit acknowledgement does not always prove rollback.
+
+Do not keep a transaction open across unrelated network calls. A database rollback cannot undo a remote side effect. When a remote mutation may have happened despite a timeout, reconcile or use a verified idempotency contract before resubmitting.
+
+Use a test database to verify committed state, rollback after an intermediate or final write fails, and invariant preservation under concurrent writes. Verify a commit failure produces no success response or completion event with `outcome: success`.
+
 ## Rules while developing
 
 Validate untrusted data at the entry point and enforce business invariants in the domain. Use parameterized queries for SQL values. Keep secrets out of source and return stable client-facing errors without internal details. Propagate or handle failures explicitly instead of using `unwrap()` or `expect()` on request or worker paths.

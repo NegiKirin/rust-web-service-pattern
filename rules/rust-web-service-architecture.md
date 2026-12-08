@@ -19,6 +19,12 @@ Check imports and signatures: HTTP calls use cases; use cases depend on domain i
 
 Validate untrusted input at entry points and enforce business invariants in the domain. Parameterize SQL values. Handle or propagate failures explicitly and return stable responses without internal details.
 
+## Transaction boundaries
+
+- Define atomicity by business operation. Group dependent writes in one transaction when partial completion is invalid. Prefer a narrow atomic repository operation; keep driver transaction handles and errors out of business interfaces.
+- Protect invariants against concurrent writes. Report success only after commit succeeds; do not assume a failed commit acknowledgement proves rollback. Avoid unrelated network calls inside transactions. Database rollback cannot reverse a remote side effect.
+- Use a test database to verify committed state, rollback after a failed write, and concurrent invariant preservation. Verify commit failure never produces a success response or success log.
+
 ## Tests by boundary
 
 - Put domain unit tests beside the code in `#[cfg(test)]` modules. Test invariants and use-case behavior; use a fake repository when testing application behavior that needs persistence.
