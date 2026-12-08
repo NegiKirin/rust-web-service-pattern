@@ -67,6 +67,5 @@ Read only the references required by the active flow and its applicable steps:
 - Authentication, authorization, untrusted input, or public endpoints: [Security](references/security.md).
 - Remote dependencies, retries, workers, shutdown, or resource limits: [Reliability](references/reliability.md).
 - New HTTP entry points, or changes to logging, tracing, completion points, or outcome handling: [Logging](references/logging.md).
-- Acceptance and temporary-repository checks: [references/acceptance-scenarios.md](references/acceptance-scenarios.md)
 
 These references are bundled with the skill. Do not depend on paths in the source repository or on the skill being installed after the session.
