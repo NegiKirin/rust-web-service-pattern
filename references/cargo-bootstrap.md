@@ -13,12 +13,12 @@ Use this reference for `bootstrap` or when deciding whether a target is already 
 
 ## Proposed bootstrap file list
 
-Display the canonical target path and list only the files that will be created. The standard deliverables are `Cargo.toml`, `Cargo.lock`, `src/main.rs`, `src/lib.rs`, `docs/architecture.md`, and these rule files, copied from the bundle's `rules/` directory by matching filename:
+Display the canonical target path and list only the files that will be created. The standard deliverables are `Cargo.toml`, `Cargo.lock`, `src/main.rs`, `src/lib.rs`, `docs/architecture.md`, and these rule files, copied from the bundle's `rules/rust-web-service/` directory by matching filename:
 
-- `.claude/rules/rust-web-service.md`
-- `.claude/rules/rust-web-service-architecture.md`
-- `.claude/rules/rust-web-service-logging.md`
-- `.claude/rules/rust-web-service-cargo.md`
+- `.claude/rules/rust-web-service/general.md`
+- `.claude/rules/rust-web-service/architecture.md`
+- `.claude/rules/rust-web-service/logging.md`
+- `.claude/rules/rust-web-service/cargo.md`
 
 Preserve compatible existing files; propose any edits separately and wait for explicit approval. Check that planned write paths resolve inside the target.
 

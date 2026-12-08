@@ -36,11 +36,11 @@ For `develop`, describe the behavior you want to add or fix. For `review`, say w
 │   └── main.rs
 ├── docs/
 │   └── architecture.md
-└── .claude/rules/
-    ├── rust-web-service.md
-    ├── rust-web-service-architecture.md
-    ├── rust-web-service-logging.md
-    └── rust-web-service-cargo.md
+└── .claude/rules/rust-web-service/
+    ├── general.md
+    ├── architecture.md
+    ├── logging.md
+    └── cargo.md
 ```
 
 Bootstrap creates one Rust Edition 2024 package with a binary, a library, and a Cargo-generated lockfile. It adds no external dependencies, empty feature modules, or HTTP server. It proposes `.gitignore` only if needed to ignore `target/`. Compatible files stay as they are; edits to existing files and any temporary directory needed for Cargo checks require separate approval.
