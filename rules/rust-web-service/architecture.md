@@ -35,6 +35,7 @@ Place new endpoints with their existing route group and, if the API is versioned
 
 ## Tests by boundary
 
-- Put domain unit tests beside the code in `#[cfg(test)]` modules. Test invariants and use-case behavior; use a fake repository when testing application behavior that needs persistence.
-- Test SQL queries, row mapping, and error translation against a test database. Test HTTP validation, applicable authorization, status, and error mapping at the transport boundary.
-- Use package-root `tests/` for integration tests through the public API. Keep feature-specific fixtures with their tests. Use a subdirectory with `main.rs` for a multi-file test target and `tests/common/mod.rs` for helpers shared by multiple targets. Isolate external resources explicitly.
+- Keep domain unit tests near the code in `src/`: use `#[cfg(test)] mod tests { ... }` for a small suite or `#[cfg(test)] mod tests;` for a separate test file. Do not widen the public API to split unit tests. Test invariants and use-case behavior; use a fake repository when testing application behavior that needs persistence.
+- Test SQL queries, row mapping, and error translation against a test database.
+- Test HTTP validation, applicable authorization, status, and error mapping by building the router through the library's public API and sending requests through the app in-process, not by calling handlers directly. Use a real process or listener when testing startup, binding, or network behavior.
+- Use package-root `tests/` for integration tests through the public API. When multiple route groups share a harness, group tests by feature under one target such as `tests/http/main.rs`. Split suites into separate targets only when their setup or execution needs differ. Keep feature-specific fixtures with their tests and use `tests/common/mod.rs` for helpers shared by multiple targets. Isolate external resources explicitly.
