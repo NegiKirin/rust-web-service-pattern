@@ -1,6 +1,6 @@
 # Rust web service logging rules
 
-Apply to deployed HTTP entry points when adding or changing logging, tracing, or outcome handling.
+Check completion logging when adding or changing HTTP routes, middleware, timeouts, response bodies, or streaming, even if the task does not mention logs. Apply these rules also to changes in logging, tracing, or outcome handling.
 
 ## Event ownership and outcomes
 
@@ -8,7 +8,9 @@ Apply to deployed HTTP entry points when adding or changing logging, tracing, or
 - Emit the final outcome after retries; record attempt count and distinguish retry exhaustion. Attempt diagnostics do not replace the completion event. Keep one owner for the redacted error chain; other layers propagate context.
 - Distinguish expected client or policy rejection from service failure. A `4xx` alone is not an `ERROR`. Report success only after completion and any required transaction commit or accepted side effect. Never invent an HTTP status when no response exists.
 
-For HTTP, establish request context and the completion observer outside the middleware that may reject requests. Pick and document response-ready or body-complete semantics. Response-ready does not prove delivery. With body tracking, finalize once on end-of-stream, observed body failure, or observed cancellation. For upgraded connections, separate session diagnostics from handshake completion. Keep an already observed response status; omit status if no response exists.
+Establish request-local context and verify the actual middleware order: one completion observer must see rejections from limits, authentication, authorization, and decoding within the service. Other callbacks report observations to that owner without emitting a second completion event.
+
+Pick and document response-ready or body-complete semantics. Response-ready does not prove delivery; a later body failure may be diagnostic but must not emit a second completion. With body tracking, finalize once on end-of-stream, observed body failure, or observed cancellation; body failure is not success. For upgraded connections, separate session diagnostics from handshake completion. Keep an already observed response status; omit status if no response exists.
 
 ## Completion schema
 
