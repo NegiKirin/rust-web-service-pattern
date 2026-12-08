@@ -1,6 +1,6 @@
 # Rust web service architecture rules
 
-Apply these defaults to new modules. Preserve the existing stack and intentional boundaries; report conflicts before changing the affected area. Create a module only when it has real code.
+Apply these boundaries when adding code or editing existing modules. Preserve the existing stack and intentional boundaries; report conflicts before changing the affected area. Create a module only when it has real code.
 
 ## Roles and dependency direction
 
@@ -17,7 +17,7 @@ Apply these defaults to new modules. Preserve the existing stack and intentional
 
 Check imports and signatures: HTTP calls use cases; use cases depend on domain interfaces; infrastructure implements those interfaces. If an existing service intentionally keeps SQL and row/error mapping in `domain/repositories/` and the pool in `infrastructure/db/`, preserve that layout unless asked to migrate it. Entities and use cases still must not depend on the implementation or driver types.
 
-Validate untrusted input at entry points and enforce business invariants in the domain. Parameterize SQL values. Handle or propagate failures explicitly and return stable responses without internal details.
+Validate untrusted input at entry points and enforce business invariants in the domain. Parameterize SQL values. Handle or propagate failures explicitly and return stable responses without internal details. Route and worker code must handle recoverable errors instead of panicking through `unwrap()` or `expect()`.
 
 ## Transaction boundaries
 
