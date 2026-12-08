@@ -13,8 +13,8 @@ The [bootstrap inventory](cargo-bootstrap.md#proposed-bootstrap-file-list) creat
 │   │   ├── router.rs
 │   │   └── routes/<endpoint>.rs
 │   ├── domain/
-│   │   ├── entities/<name>.rs                  # Unit tests in #[cfg(test)] mod tests
-│   │   ├── services/<name>/<use_case>.rs       # Unit tests in #[cfg(test)] mod tests
+│   │   ├── entities/<name>.rs                  # Unit tests in a colocated or separate test module
+│   │   ├── services/<name>/<use_case>.rs       # Unit tests in a colocated or separate test module
 │   │   └── repositories/<name>.rs
 │   ├── infrastructure/
 │   │   ├── config/
@@ -27,7 +27,7 @@ The [bootstrap inventory](cargo-bootstrap.md#proposed-bootstrap-file-list) creat
 │   ├── lib.rs
 │   └── main.rs
 └── tests/                                     # Integration tests at the package root
-    ├── <endpoint>_http.rs
+    ├── <endpoint>_http.rs                     # Example for a small HTTP suite
     └── <name>_sql.rs
 ```
 
@@ -61,12 +61,12 @@ Validate untrusted data at the entry point and enforce business invariants in th
 
 ## Tests by boundary
 
-- **Domain:** Put unit tests in `#[cfg(test)]` modules near the code in `src/`. Exercise entity invariants and use-case outcomes with a fake behind the same repository interface used in production, when persistence is involved.
+- **Domain:** Put unit tests in `#[cfg(test)]` modules near the code in `src/`. Keep a small suite in `#[cfg(test)] mod tests { ... }` in the same file, or declare `#[cfg(test)] mod tests;` and move a larger suite into a separate file without changing the public API. Exercise entity invariants and use-case outcomes with a fake behind the same repository interface used in production, when persistence is involved.
 - **SQL adapter:** Use an integration test with a test database to verify queries, row mapping, and error translation. Do not treat a fake repository as proof that SQL works.
-- **HTTP:** Use integration tests for transport validation, authorization where applicable, status and error mapping. Do not repeat the entire business-policy suite at the HTTP boundary.
-- **Integration test layout:** Use the library's public API and place tests in `tests/` at the Cargo package root. For a small suite, use a top-level `.rs` file; each such file is a separate test target. For a suite that needs multiple files, use `main.rs` in a target subdirectory and group related test modules by feature.
+- **HTTP:** Build the router through the library's public API and send requests through the app in-process rather than calling handlers directly. This exercises routing and middleware as well as transport validation, authorization where applicable, status, and error mapping. Use a real process or network listener only when the test needs to cover startup, binding, or network behavior. Do not repeat the entire business-policy suite at the HTTP boundary.
+- **Integration test layout:** Use the library's public API and place tests in `tests/` at the Cargo package root. For a small suite, use a top-level `.rs` file; each such file is a separate test target. When multiple route groups share a harness, group feature modules under one target, for example `tests/http/main.rs` with `<feature>.rs` modules beside it.
 - **Fixtures and helpers:** Keep feature-specific fixtures beside their tests. Share helpers in a `support/` module within one target or in `tests/common/mod.rs` when multiple targets need them. A top-level `tests/common.rs` would become its own test target.
-- **Target selection:** Use `cargo test --test <target>` to run a single integration target; add a test-name filter to narrow it further. Split DB or end-to-end tests into separate targets only when setup or execution needs to differ. Isolate external resources explicitly; separate targets do not isolate them.
+- **Target selection:** Use `cargo test --test <target>` to run a single integration target; add a test-name filter to narrow it further. Split HTTP, DB, or end-to-end suites into separate targets only when setup or execution needs to differ. Isolate external resources explicitly; separate targets do not isolate them.
 - **Scope:** Create test files and directories only when adding real tests. Follow the target repository's coverage policy rather than imposing a threshold from this skill.
 
 ## Dependency defaults
