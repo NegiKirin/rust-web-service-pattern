@@ -15,9 +15,17 @@ Apply these boundaries when adding code or editing existing modules. Preserve th
 | `src/lib.rs` | Declares modules and exposes only the API needed by the binary and external callers. Prefer private or `pub(crate)` items for internal code. |
 | `src/main.rs` | Wires configuration, logging, pools, clients, repositories, use cases, and router. Keep business decisions and SQL out of the binary. |
 
-Check imports and signatures: HTTP calls use cases; use cases depend on domain interfaces; infrastructure implements those interfaces. If an existing service intentionally keeps SQL and row/error mapping in `domain/repositories/` and the pool in `infrastructure/db/`, preserve that layout unless asked to migrate it. Entities and use cases still must not depend on the implementation or driver types.
+Check imports and signatures: HTTP calls use cases; use cases depend on domain interfaces; infrastructure implements those interfaces.
+
+When a use case needs an external service, use a domain-owned interface with business inputs, outputs, and errors. Implement the adapter in `infrastructure/` and translate SDK types and errors there. Add the interface only when a use case needs the integration.
+
+For new services, keep SQL adapters in `infrastructure/`. If an existing service intentionally keeps SQL and row/error mapping in `domain/repositories/` and pool setup in `infrastructure/db/`, preserve that layout for new repositories unless asked to migrate it. Each concrete repository receives the configured pool and owns its queries and mapping, not pool creation or business policy. Entities and use cases still must not depend on the implementation or driver types.
 
 Validate untrusted input at entry points and enforce business invariants in the domain. Parameterize SQL values. Handle or propagate failures explicitly and return stable responses without internal details. Route and worker code must handle recoverable errors instead of panicking through `unwrap()` or `expect()`.
+
+## Feature placement
+
+Place new endpoints with their existing route group and, if the API is versioned, with endpoints of the same version (for example, `api/v1/routes/<endpoint>.rs`). Place new use cases with their business feature (for example, `domain/services/<name>/<use_case>.rs`). Follow the service's naming and versioning conventions; these paths do not require adding versioning or empty modules.
 
 ## Transaction boundaries
 
