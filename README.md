@@ -37,6 +37,7 @@ For `review`, say which change or boundary you want checked.
 │   ├── infrastructure/{config,external,db}/
 │   └── shared/
 ├── docs/architecture.md
+├── migrations/README.md
 └── tests/README.md
 ```
 
@@ -50,6 +51,7 @@ Bootstrap does not install rules. Copy the four files from [`rules/rust-web-serv
 
 - [Cargo bootstrap](references/cargo-bootstrap.md): package layout, lockfiles, and verification without writing outside approved paths.
 - [Architecture](references/architecture.md): handlers own HTTP, services own use cases, and infrastructure owns concrete adapters. Covers SQL placement, transaction boundaries, and unit versus integration tests.
+- [Migrations](references/migrations.md): PostgreSQL and SQLx migration layout, deployment, and verification.
 - [HTTP](references/http.md): validation, response handling, and choosing when an HTTP request counts as complete for logging.
 - [Security](references/security.md): access checks by resource and tenant, input limits, safe SQL, and redaction.
 - [Reliability](references/reliability.md): deadlines, safe retries, bounded queues, and shutdown.
@@ -59,4 +61,4 @@ The skill consults the references relevant to the change. These are defaults, no
 
 ## Release checks
 
-From a clean checkout of the candidate revision, verify that `SKILL.md` has valid YAML frontmatter, all six references and four rule templates are present, and local links resolve. Use the [maintainer acceptance scenarios](docs/acceptance-scenarios.md) to distinguish static checks from actual skill invocation, rule discovery, and observed agent behavior. Record any checks not run. Untracked files are not part of a release.
+From a clean checkout of the candidate revision, verify that `SKILL.md` has valid YAML frontmatter, every file listed in its References section and all four rule templates are present, and local links resolve. Use the [maintainer acceptance scenarios](docs/acceptance-scenarios.md) to distinguish static checks from actual skill invocation, rule discovery, and observed agent behavior. Record any checks not run. Untracked files are not part of a release.

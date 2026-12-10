@@ -8,6 +8,10 @@ The [bootstrap inventory](cargo-bootstrap.md#proposed-bootstrap-file-list) creat
 
 ```text
 .
+├── Cargo.toml
+├── migrations/
+│   ├── README.md                              # Bootstrap placeholder
+│   └── <version>_<description>.sql             # Add only for a real schema change
 ├── src/
 │   ├── api/v1/
 │   │   ├── router.rs
@@ -30,6 +34,8 @@ The [bootstrap inventory](cargo-bootstrap.md#proposed-bootstrap-file-list) creat
     ├── <endpoint>_http.rs                     # Example for a small HTTP suite
     └── <name>_sql.rs
 ```
+
+When a standalone SQLx service first needs a PostgreSQL schema change, place versioned SQL in `migrations/` beside `Cargo.toml`. Bootstrap creates only `migrations/README.md`; add SQL files only for actual schema changes. Schema history stays separate from runtime queries and pool setup. Preserve an existing migration tool and layout unless asked to change them. See [Migrations](migrations.md) for setup, deployment, and verification.
 
 | Owner | Responsibility and allowed dependency |
 | --- | --- |

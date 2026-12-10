@@ -27,6 +27,12 @@ Map domain failures to stable HTTP responses without exposing driver or SDK deta
 
 Place new endpoints with their existing route group and, if the API is versioned, with endpoints of the same version (for example, `api/v1/routes/<endpoint>.rs`). Place new use cases with their business feature (for example, `domain/services/<name>/<use_case>.rs`). Follow the service's naming and versioning conventions; these paths do not require adding versioning or empty modules.
 
+## Schema migrations
+
+- Follow the service's existing migration tool and layout. For a standalone PostgreSQL service using SQLx without an existing convention, keep versioned SQL in `migrations/` beside `Cargo.toml`. Commit schema changes there, separate from runtime queries and pool setup. Correct a migration already applied in a shared environment with a new migration.
+- Keep one migration runner responsible for schema changes; do not add startup migration when a release job owns it. For rolling deployments, keep schema changes compatible with still-running versions. Add the new schema first, backfill and switch consumers, then remove the old schema in a later release. Check lock impact and transaction restrictions before shipping DDL.
+- Verify affected SQL behavior on a fresh test database using the service's database engine and migration tooling. Also test upgrades from the previous schema with representative data when changing existing data or relying on rolling-deploy compatibility.
+
 ## Transaction boundaries
 
 - Define atomicity by business operation. Group dependent writes in one transaction when partial completion is invalid. Prefer a narrow atomic repository operation; keep driver transaction handles and errors out of business interfaces.
