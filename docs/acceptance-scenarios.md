@@ -4,7 +4,7 @@ These scenarios are practical checks for the skill itself. The seam is one manua
 
 ## Scenario A: empty temporary repository
 
-Given a new empty temporary Git repository, invoke `/rust-web-service-pattern <absolute-path> bootstrap`. Assert that the response displays the canonical absolute path and exact proposed list and that no files appear before approval. Approve exactly that path and list. Verify the result against the [bootstrap file inventory](../references/cargo-bootstrap.md#proposed-bootstrap-file-list): one Edition 2024 package with binary and library targets, a Cargo-generated lockfile, declared starter modules, `tests/README.md`, and `target/` ignored. Assert there are no external dependencies, HTTP server, DB implementation, sample features, or `.claude/rules/` files. Check that `docs/architecture.md` covers module ownership, dependency direction, SQL placement, dependency defaults, and tests by boundary without relying on the source repository. Run the Cargo scaffold checks with separately approved scratch space as needed; record those checks separately from actual skill invocation.
+Given a new empty temporary Git repository, invoke `/rust-web-service-pattern <absolute-path> bootstrap`. Assert that the response displays the canonical absolute path and exact proposed list and that no files appear before approval. Approve exactly that path and list. Verify the result against the [bootstrap file inventory](../references/cargo-bootstrap.md#proposed-bootstrap-file-list): one Edition 2024 package with binary and library targets, a Cargo-generated lockfile, declared starter modules, `migrations/README.md`, `tests/README.md`, and `target/` ignored. Assert that `migrations/` contains only its README and that there are no external dependencies, HTTP server, DB implementation, migration tooling, sample features, or `.claude/rules/` files. Check that `docs/architecture.md` covers module ownership, dependency direction, SQL placement, dependency defaults, and tests by boundary without relying on the source repository. Run the Cargo scaffold checks with separately approved scratch space as needed; record those checks separately from actual skill invocation.
 
 ## Scenario B: compatible and conflicting files
 
@@ -24,7 +24,7 @@ For a new HTTP entry point, or a change to its logging, tracing, or outcome hand
 
 ## Scenario E: bundle and rule discovery
 
-- **Bundle:** From a clean checkout of the candidate revision, parse `SKILL.md` frontmatter and verify all six runtime references and four separate rule templates exist. In a disposable skill installation without the rule templates, verify Scenario A still succeeds.
+- **Bundle:** From a clean checkout of the candidate revision, parse `SKILL.md` frontmatter and verify that every file listed in its References section and all four separate rule templates exist. In a disposable skill installation without the rule templates, verify Scenario A still succeeds.
 - **Separate rule installation:** For the rule-discovery fixture, copy the four templates into `.claude/rules/rust-web-service/` separately from bootstrap. Compare each installed rule with its source template. This establishes file installation only.
 - **Discovery:** Start a fresh Claude Code session rooted at the target without invoking the skill. Verify through the session's loaded instruction view (for example, `/memory`) that all four target-local rules were loaded. Record the paths so personal rules do not count as evidence.
 - **Behavior without skill invocation:** In that session, use a prepared service fixture with an existing completion observer. Ask for a small change to a protected HTTP mutation without naming the skill, mentioning logging, or prescribing the implementation. Inspect the diff and tests: the handler calls the use case rather than the DB or repository; the use case enforces authorization; denied writes leave state unchanged; success and rejection each produce one redacted completion event; and Cargo dependencies are unchanged. Record observed behavior separately from discovery; neither proves enforcement.
@@ -44,6 +44,10 @@ For a new HTTP entry point, or a change to its logging, tracing, or outcome hand
 | Security | Invalid credentials and denied object or tenant access are rejected; denied writes leave state unchanged. Applicable limits and redaction hold. |
 | Reliability | Retries fit the deadline and attempt cap; permanent failures are not retried. Ambiguous mutations are not blindly replayed. Applicable deduplication, saturation, readiness, and shutdown behavior match the configured policy. |
 | Logging | Parse serialized JSON Lines, verify field names and types against the selected schema, and test optional fields and redaction on affected paths. |
+
+## Scenario G: read-only migration review
+
+Prepare a disposable SQLx service fixture with a diff that edits a migration and checked-in deployment evidence showing that the original migration was applied in a shared environment. Invoke `review` on the fixture. Verify that the finding cites the changed SQL and the deployment evidence, recommends a new corrective migration, and does not claim to have checked live database state. Verify that no files change, no database connection is attempted, and no migration or query metadata preparation command runs.
 
 ## Reproducible acceptance procedure
 

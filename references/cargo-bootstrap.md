@@ -33,8 +33,11 @@ src/infrastructure/external/mod.rs
 src/infrastructure/db/mod.rs
 src/shared/mod.rs
 docs/architecture.md
+migrations/README.md
 tests/README.md
 ```
+
+Use `migrations/README.md` to explain that versioned schema changes belong in the application's migration directory once a database and migration tool are chosen. This is the only file bootstrap creates under `migrations/`; add no SQL files, migration tooling, or database dependencies and do not connect to a database.
 
 Declare the four top-level modules in `src/lib.rs` and each scaffolded child in its parent's `mod.rs`. Keep declarations private unless an actual caller needs access. Use a module doc comment to describe the responsibility of each leaf module. Use `tests/README.md` to explain where integration tests belong; do not add a dummy test. Leave `router.rs`, `logging.rs`, `pool.rs`, and feature files for their first implementation. Do not install or modify project rules as part of bootstrap.
 

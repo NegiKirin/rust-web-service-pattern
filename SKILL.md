@@ -51,6 +51,7 @@ Read only the references required by the active flow and its applicable steps:
 
 - Bootstrap or package/workspace decisions: [references/cargo-bootstrap.md](references/cargo-bootstrap.md)
 - Application modules, SQL writes, or atomic business operations: [Architecture](references/architecture.md).
+- Schema changes, migration tooling, or schema rollout: [Migrations](references/migrations.md). During `review`, inspect existing evidence without connecting to a database or running migrations.
 - HTTP routes, middleware, request lifecycle, or response handling: [HTTP](references/http.md).
 - Authentication, authorization, untrusted input, or public endpoints: [Security](references/security.md).
 - Remote dependencies, retries, workers, shutdown, or resource limits: [Reliability](references/reliability.md).
