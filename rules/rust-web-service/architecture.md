@@ -10,7 +10,10 @@ Apply these boundaries when adding code or editing existing modules. Preserve th
 | `domain/entities/` | Owns business types and invariants. Does not depend on HTTP, database drivers, or adapters. |
 | `domain/services/` | Orchestrates use cases and business decisions using entities and repository interfaces. Does not depend on pools, SQL rows, concrete adapters, driver errors, or HTTP responses. |
 | `domain/repositories/` | Defines persistence interfaces with business inputs, outputs, and errors. Keep SQL and driver types out of this layer for new services. |
-| `infrastructure/` | Implements repository interfaces and owns SQL queries, row mapping, driver error translation, pool setup, configuration validation, logging setup, and external clients. |
+| `infrastructure/` | Implements domain interfaces and owns runtime setup such as logging. Adapters depend on domain interfaces, not the reverse. |
+| `infrastructure/config/` | Loads and validates runtime settings, then supplies typed settings to the composition root. Does not create pools or clients, log secrets, or own business policy. |
+| `infrastructure/external/` | Owns outbound clients and adapters. Adapters implement domain-owned interfaces and translate remote payloads and SDK errors into domain-facing types and errors. |
+| `infrastructure/db/` | Owns pool setup and, by default, SQL repository adapters. Adapters implement domain repository interfaces, receive the configured pool, and handle runtime queries, row mapping, and driver error translation. Keep schema migrations separate and preserve the existing SQL placement exception below. |
 | `shared/` | Holds genuinely reusable helpers and types. Does not import application layers; feature-specific helpers stay with their owners. |
 | `src/lib.rs` | Declares modules and exposes only the API needed by the binary and external callers. Prefer private or `pub(crate)` items for internal code. |
 | `src/main.rs` | Wires configuration, logging, pools, clients, repositories, use cases, and router. Keep business decisions and SQL out of the binary. |

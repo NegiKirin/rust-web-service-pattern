@@ -43,7 +43,10 @@ When a standalone SQLx service first needs a PostgreSQL schema change, place ver
 | `domain/entities/` | Owns business types and invariants. Does not import adapters or framework types. |
 | `domain/services/` | Owns use-case orchestration and business decisions. Uses entities and repository interfaces, never concrete adapters, pools, DB rows, driver errors, or HTTP responses. |
 | `domain/repositories/` | Owns repository interfaces using business inputs, outputs, and errors. For new services, keep SQL and driver types out. |
-| `infrastructure/` | Implements domain interfaces. The SQL adapter owns queries, row mapping, and conversion of driver errors to domain-facing errors. Pool setup, config validation, logging setup, and external client initialization are infrastructure responsibilities. |
+| `infrastructure/` | Implements domain interfaces and owns runtime setup such as logging. Adapters depend on domain interfaces, not the reverse. |
+| `infrastructure/config/` | Loads and validates runtime settings from configured sources. Supplies typed settings to the composition root without logging secret values. Does not create pools or clients or define business policy. |
+| `infrastructure/external/` | Owns outbound clients and adapters for external services. Adapters depend on domain-owned interfaces and translate remote payloads and SDK errors into domain-facing types and errors. |
+| `infrastructure/db/` | Owns database pool setup and, by default, SQL repository adapters. Adapters receive the configured pool, depend on domain repository interfaces, and own runtime queries, row mapping, and driver error translation. Keep schema migrations separate and preserve the existing SQL placement exception below. |
 | `shared/` | Contains genuinely reusable types and helpers and does not import application layers. Keep feature-specific errors and helpers with their owner. |
 | `lib.rs` / `main.rs` | The library declares modules. The binary assembles config, logging, pools, clients, repositories, use cases, and router. Keep queries and business policy out of `main.rs`. Prefer private or `pub(crate)` items within the library; expose only the API its binary or external callers and integration tests actually need. |
 
