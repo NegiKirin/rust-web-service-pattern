@@ -1,0 +1,23 @@
+id: handler-dependencies
+valid:
+  - 'use crate::services::user::UserService;'
+  - 'use crate::infrastructure::ReadinessProbe;'
+  - 'use crate::infrastructure::{ReadinessProbe};'
+  - 'use crate::infrastructure::{/* probe only */ ReadinessProbe};'
+  - 'use crate::{infrastructure::{ReadinessProbe as Probe,}, domain::Identity};'
+  - 'use crate::domain::identity::Principal;'
+  - 'fn stateless() -> http::StatusCode { http::StatusCode::OK }'
+  - '#[cfg(test)] mod tests { use crate::repositories::user::UserRepository; }'
+invalid:
+  - 'use crate::{repositories::user::UserRepository as Repo, services::user::UserService};'
+  - 'fn run() { sqlx::query("SELECT 1"); }'
+  - 'use sqlx::PgPool;'
+  - 'use sqlx as db;'
+  - 'use crate::{repositories, services};'
+  - 'mod tests { use sqlx::PgPool; }'
+  - 'fn run() { crate::infrastructure::db::connect(); }'
+  - 'use crate::{infrastructure as infra, services};'
+  - 'use crate::infrastructure::db::Readiness;'
+  - 'use crate::routes::create_routes;'
+  - 'use crate::infrastructure::{ReadinessProbe, db};'
+  - 'use crate::infrastructure::{self, ReadinessProbe};'

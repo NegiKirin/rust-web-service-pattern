@@ -1,0 +1,41 @@
+id: layer-reference
+language: Rust
+arguments: [target]
+rule:
+  all:
+    - any:
+        - any:
+            - kind: scoped_identifier
+            - kind: scoped_type_identifier
+            - kind: scoped_use_list
+            - kind: use_wildcard
+            - kind: use_as_clause
+            - kind: macro_invocation
+          matches: target
+        - kind: identifier
+          matches: target
+          inside:
+            any:
+              - kind: use_list
+              - kind: use_declaration
+          not:
+            inside:
+              any:
+                - kind: use_as_clause
+                - kind: scoped_identifier
+                - kind: scoped_use_list
+                  not:
+                    regex: '^(?:::)?(?:(?:crate|super|self)\s*::\s*)+\{'
+    - not:
+        inside:
+          kind: scoped_use_list
+          not:
+            regex: '^(?:::)?(?:(?:crate|super|self)\s*::\s*)+\{'
+          stopBy: end
+    - not:
+        inside:
+          kind: mod_item
+          follows:
+            kind: attribute_item
+            regex: '^#\[\s*cfg\s*\(\s*test\s*\)\s*\]$'
+          stopBy: end

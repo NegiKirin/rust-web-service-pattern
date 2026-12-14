@@ -1,0 +1,12 @@
+id: service-transport
+valid:
+  - 'use crate::domain::errors::AppError;'
+  - 'use self::http::DeliveryPolicy;'
+  - 'use super::sqlx::Record;'
+  - 'fn run() -> Result<(), AppError> { Ok(()) }'
+  - '#[cfg(test)] mod tests { use axum::http::StatusCode; }'
+invalid:
+  - 'use axum::{extract::State, response::IntoResponse};'
+  - 'fn run() -> http::StatusCode { http::StatusCode::OK }'
+  - 'use axum as web;'
+  - 'use axum;'

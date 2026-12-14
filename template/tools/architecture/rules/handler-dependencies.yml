@@ -1,0 +1,12 @@
+id: handler-dependencies
+language: Rust
+severity: error
+message: Route business I/O through a service; use infrastructure probes for readiness.
+files: ["src/handlers/**/*.rs"]
+rule:
+  any:
+    - matches: transport-storage-reference
+    - matches:
+        layer-reference:
+          target:
+            regex: '^(?:::)?(?:(?:crate|super|self)\s*::\s*)*(?:routes|middleware)\s*(?:::|\bas\b|$)'

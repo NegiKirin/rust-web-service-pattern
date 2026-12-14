@@ -1,0 +1,15 @@
+# Only build inputs are sent to the builder.
+**
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**/*.rs
+!migrations/
+!migrations/*.sql
+
+# Keep local and sensitive files out even if the allowlist grows.
+**/.git
+**/.env*
+**/.claude
+**/target
+**/config/local.*

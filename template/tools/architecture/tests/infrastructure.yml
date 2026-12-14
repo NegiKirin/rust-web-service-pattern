@@ -1,0 +1,12 @@
+id: shared-client-construction
+valid:
+  - 'fn wire() { crate::infrastructure::db::connect(options, config); }'
+  - 'fn use_client() { client.get(path); pool.acquire(); }'
+  - 'fn build() { UserService::new(repository); }'
+  - '#[cfg(test)] mod fixtures { fn make() { sqlx::PgPool::connect_lazy(url); } }'
+invalid:
+  - 'fn make() { sqlx::postgres::PgPoolOptions::new(); }'
+  - 'fn make() { PgPool::connect_with(options); }'
+  - 'fn make() { sqlx::Pool::<sqlx::Postgres>::connect(url); }'
+  - 'mod tests { fn make() { PgPool::connect_lazy(url); } }'
+  - '#[cfg(not(test))] mod fixtures { fn make() { PgPoolOptions::default(); } }'

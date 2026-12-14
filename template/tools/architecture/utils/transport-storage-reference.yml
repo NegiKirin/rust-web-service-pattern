@@ -1,0 +1,46 @@
+id: transport-storage-reference
+language: Rust
+rule:
+  matches:
+    layer-reference:
+      target:
+        all:
+          - regex: '^(?:::)?(?:(?:(?:crate|super|self)\s*::\s*)*(?:repositories|infrastructure)|sqlx)\s*(?:::|\bas\b|$)'
+          - not:
+              any:
+                - matches: probe-path
+                - inside:
+                    any:
+                      - kind: scoped_identifier
+                      - kind: scoped_type_identifier
+                    matches: probe-path
+utils:
+  probe-path:
+    any:
+      - regex: '^(?:::)?(?:(?:crate|super|self)\s*::\s*)*infrastructure\s*::\s*ReadinessProbe(?:\s+as\s+\w+)?$'
+      - kind: scoped_use_list
+        has:
+          field: path
+          regex: '^(?:::)?(?:(?:crate|super|self)\s*::\s*)*infrastructure$'
+        all:
+          - has:
+              field: list
+              has:
+                matches: probe-entry
+          - not:
+              has:
+                field: list
+                has:
+                  any:
+                    - kind: identifier
+                    - kind: self
+                    - kind: super
+                    - kind: crate
+                    - kind: scoped_identifier
+                    - kind: scoped_use_list
+                    - kind: use_as_clause
+                    - kind: use_wildcard
+                  not:
+                    matches: probe-entry
+  probe-entry:
+    regex: '^ReadinessProbe(?:\s+as\s+\w+)?$'
