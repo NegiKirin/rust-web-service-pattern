@@ -2,7 +2,7 @@
 
 ## Bundle and requirements
 
-Install the full bundle at `.claude/skills/rust-web-service-pattern/` in the project that uses the skill, or `~/.claude/skills/rust-web-service-pattern/` for personal use. Keep `SKILL.md`, `references/`, `rules/`, `scripts/`, and `templates/` together, including the template's dotfiles. Copying requires Node.js 22 or later, but no Node packages or Rust toolchain. The Git CLI detects the worktree root when no target is specified.
+Install the full bundle at `.claude/skills/rust-web-service-pattern/` in the project that uses the skill, or `~/.claude/skills/rust-web-service-pattern/` for personal use. Keep `SKILL.md`, `references/`, `rules/`, `scripts/`, and `template/` together, including the template's dotfiles. Copying requires Node.js 22 or later, but no Node packages or Rust toolchain. The Git CLI detects the worktree root when no target is specified.
 
 Init uses the local bundle, which includes API hardening and a working database migration. It excludes the real `.env`, Git history, and `.git` metadata. Confirm redistribution rights for bundled third-party code before sharing publicly.
 

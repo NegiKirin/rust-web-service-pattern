@@ -8,7 +8,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const template = fileURLToPath(new URL('../templates/rust-http-example-server', import.meta.url));
+const template = fileURLToPath(new URL('../template', import.meta.url));
 const protectedNames = new Set(['.git', '.env', '.claude']);
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const usage = 'Usage: node init_project.mjs --name NAME [--target PATH] [--overwrite] [--apply PLAN_ID]';

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const cli = fileURLToPath(new URL('../init_project.mjs', import.meta.url));
-const source = fileURLToPath(new URL('../../templates/rust-http-example-server/', import.meta.url));
+const source = fileURLToPath(new URL('../../template/', import.meta.url));
 
 function fixture(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'rust-init-test-'));
@@ -156,7 +156,7 @@ test('allows init at the project root when the bundle is installed under .claude
   const script = join(bundle, 'scripts', 'init_project.mjs');
   mkdirSync(join(bundle, 'scripts'), { recursive: true });
   copyFileSync(cli, script);
-  cpSync(source, join(bundle, 'templates', 'rust-http-example-server'), {
+  cpSync(source, join(bundle, 'template'), {
     recursive: true, filter: (path) => path !== join(source, 'target'),
   });
   const args = ['--name', 'billing-api'];
@@ -169,7 +169,7 @@ test('rejects a protected entry in a local copy of the bundle', (t) => {
   const cwd = fixture(t);
   const bundle = join(cwd, 'bundle');
   const scriptDir = join(bundle, 'scripts');
-  const templateDir = join(bundle, 'templates', 'rust-http-example-server');
+  const templateDir = join(bundle, 'template');
   mkdirSync(scriptDir, { recursive: true });
   copyFileSync(cli, join(scriptDir, 'init_project.mjs'));
   cpSync(source, templateDir, { recursive: true, filter: (path) => path !== join(source, 'target') });
