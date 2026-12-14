@@ -1,0 +1,10 @@
+id: service-transport
+language: Rust
+severity: error
+message: Keep incoming HTTP types out of services; map service outcomes in handlers.
+files: ["src/services/**/*.rs"]
+rule:
+  matches:
+    layer-reference:
+      target:
+        regex: '^(?:::)?(?:(?:(?:crate|super|self)\s*::\s*)*(?:routes|handlers|middleware)|axum|http|sqlx)\s*(?:::|\bas\b|$)'

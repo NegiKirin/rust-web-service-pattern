@@ -1,0 +1,21 @@
+id: shared-client-construction
+language: Rust
+severity: error
+message: Construct shared clients and pools in infrastructure, then inject them at startup.
+files: ["src/**/*.rs"]
+ignores: ["src/infrastructure/**/*.rs"]
+rule:
+  kind: call_expression
+  has:
+    field: function
+    regex: '(?:^|::)(?:PgPool\s*::\s*connect(?:_lazy)?(?:_with)?|PgPoolOptions\s*::\s*(?:new|default)|sqlx\s*::\s*Pool(?:\s*::\s*<[^>]+>)?\s*::\s*connect(?:_lazy)?(?:_with)?)$'
+  not:
+    inside:
+      matches: test-module
+      stopBy: end
+utils:
+  test-module:
+    kind: mod_item
+    follows:
+      kind: attribute_item
+      regex: '^#\[\s*cfg\s*\(\s*test\s*\)\s*\]$'

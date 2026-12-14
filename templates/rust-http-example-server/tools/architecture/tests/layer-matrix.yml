@@ -1,0 +1,46 @@
+id: routing-and-middleware-dependencies
+valid:
+  - 'use crate::{handlers::report, middleware::Tracing, services::ReportService};'
+  - 'use crate::infrastructure::ReadinessProbe;'
+  - 'fn wire(probe: crate::infrastructure::ReadinessProbe) {}'
+  - 'use crate::{infrastructure::ReadinessProbe as Probe, services::ReportService};'
+  - 'use axum::{response::Json, http::StatusCode};'
+  - '#[cfg(test)] mod tests { use crate::repositories::Store; }'
+invalid:
+  - 'use crate::{repositories as store, handlers::report};'
+  - 'use crate::repositories::*;'
+  - 'fn wire() { crate::infrastructure::cache::connect(); }'
+  - 'use {sqlx, axum};'
+---
+id: repository-dependencies
+valid:
+  - 'use crate::{domain::Entity, infrastructure::Storage};'
+  - 'use sqlx::PgPool;'
+invalid:
+  - 'use crate::{services, domain};'
+  - 'type Bad = super::handlers::HttpAdapter;'
+  - 'use crate::routes as router;'
+  - 'use axum::response::Response;'
+---
+id: domain-dependencies
+valid:
+  - 'use crate::domain::entities::Entity;'
+  - 'use serde::Serialize;'
+  - 'mod http { pub struct StatusCode; } use self::http::StatusCode;'
+  - 'use super::sqlx::{Record};'
+invalid:
+  - 'use crate::services::Policy;'
+  - 'use ::http::StatusCode;'
+  - 'use {http as transport, serde};'
+  - 'type Bad = sqlx::PgPool;'
+  - 'fn bad() { axum::Router::new(); }'
+---
+id: helper-dependencies
+valid:
+  - 'use std::time::Duration;'
+  - 'use super::formatting::Label;'
+invalid:
+  - 'use crate::domain::entities::Entity;'
+  - 'pub use crate::{services, config};'
+  - 'fn run() { crate::handlers::report::show(); }'
+  - 'use crate::infrastructure::ReadinessProbe;'

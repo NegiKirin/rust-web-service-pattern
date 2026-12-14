@@ -1,0 +1,40 @@
+id: routing-and-middleware-dependencies
+language: Rust
+severity: error
+message: Use injected state and narrow probes; keep storage and external clients out of routing and middleware.
+files: ['src/routes/**/*.rs', 'src/middleware/**/*.rs']
+rule:
+  matches: transport-storage-reference
+---
+id: repository-dependencies
+language: Rust
+severity: error
+message: Keep repositories independent of services and the incoming HTTP boundary.
+files: ['src/repositories/**/*.rs']
+rule:
+  matches:
+    layer-reference:
+      target:
+        regex: '^(?:::)?(?:(?:(?:crate|super|self)\s*::\s*)*(?:services|routes|handlers|middleware)|axum|http)\s*(?:::|\bas\b|$)'
+---
+id: domain-dependencies
+language: Rust
+severity: error
+message: Keep domain types independent of configuration, orchestration, HTTP and persistence.
+files: ['src/domain/**/*.rs']
+rule:
+  matches:
+    layer-reference:
+      target:
+        regex: '^(?:::)?(?:(?:(?:crate|super|self)\s*::\s*)*(?:config|infrastructure|repositories|services|routes|handlers|middleware)|axum|http|sqlx)\s*(?:::|\bas\b|$)'
+---
+id: helper-dependencies
+language: Rust
+severity: error
+message: Keep shared helpers independent of application layers, HTTP framework and storage.
+files: ['src/utils/**/*.rs']
+rule:
+  matches:
+    layer-reference:
+      target:
+        regex: '^(?:::)?(?:(?:(?:crate|super|self)\s*::\s*)*(?:domain|config|infrastructure|repositories|services|routes|handlers|middleware)|axum|http|sqlx)\s*(?:::|\bas\b|$)'
