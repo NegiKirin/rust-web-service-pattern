@@ -11,7 +11,7 @@ Parse `$ARGUMENTS` as `review` or `init` plus an optional `--target PATH`; `init
 
 ## `review`
 
-Read [the review procedure](references/review.md), [the architecture rules](rules/architecture.md), and [the API design rules](rules/api-design.md). Follow the read-only procedure until the report names the target, the traced flow, ranked findings and unverified checks. Stop without writing to the target or running its code.
+Read [the review procedure](references/review.md), [the architecture rules](rules/rust-web-service/architecture.md), and [the API design rules](rules/rust-web-service/api-design.md). Follow the read-only procedure until the report names the target, the traced flow, ranked findings and unverified checks. Stop without writing to the target or running its code.
 
 ## `init`
 

@@ -8,7 +8,7 @@ Init uses the local bundle, which includes API hardening and a working database 
 
 ## Enable project rules (optional)
 
-To load the [architecture](../rules/architecture.md), [API design](../rules/api-design.md), and [linting](../rules/linting.md) rules automatically in a selected project, copy them by hand from the bundle into `.claude/rules/` under that project's root. Review existing rules before merging or replacing them. The rules load when Claude Code reads, creates, or edits a matching Rust file (`**/*.rs`). Installing the skill bundle alone does not activate them, and the initializer does not install them.
+To load the [architecture](../rules/rust-web-service/architecture.md), [API design](../rules/rust-web-service/api-design.md), and [linting](../rules/rust-web-service/linting.md) rules automatically in a selected project, copy them by hand from the bundle into `.claude/rules/` under that project's root. Review existing rules before merging or replacing them. The rules load when Claude Code reads, creates, or edits a matching Rust file (`**/*.rs`). Installing the skill bundle alone does not activate them, and the initializer does not install them.
 
 ## Preview and apply
 
