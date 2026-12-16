@@ -35,7 +35,9 @@ These exceptions apply to test functions or code Clippy recognizes as test-only.
 
 ## Verify locally
 
-From the crate root, with an up-to-date `Cargo.lock`, run:
+In the bundled starter, run `cargo lint` from the crate root to check Rust file length, run Clippy, and scan architecture rules. The file-length check limits each regular `.rs` file under `src/` and `tests/` to 800 physical lines, including blanks, comments, and inline tests. `cargo lint-arch` runs only the architecture scan. Both commands use the starter's lint runner; the architecture scan requires ast-grep 0.51.4 on `PATH`.
+
+For Clippy alone, run from the crate root with an up-to-date `Cargo.lock`:
 
 ```sh
 cargo clippy --locked --all-targets -- -D warnings
