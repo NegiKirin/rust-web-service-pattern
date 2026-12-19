@@ -80,6 +80,31 @@ The starter checks direct source references for these boundaries, not the resolv
 - **Shared request context:** Put transport-neutral identity or request context in `domain` when both middleware and handlers use it. Middleware attaches the context; handlers extract it through the HTTP boundary. Keep HTTP extractors out of `domain`. If middleware needs I/O to enforce a policy, inject a service or a narrow policy interface; do not give middleware the client or repository.
 - **Outbound integrations:** Put provider-specific HTTP requests, status handling, and SDK types in an adapter under `infrastructure`. The calling service owns the integration interface when a separate interface is needed. The adapter maps provider responses to typed application outcomes, and `main` wires it in. Keep incoming HTTP mapping in handlers and database operations in repositories.
 
+## Unit test layout
+
+Keep small unit tests inline in a `#[cfg(test)]` module. When inline tests make a source file too long, move them to a sibling `<module>_tests.rs`. For example, in `routes/health.rs` declare:
+
+```rust
+#[cfg(test)]
+#[path = "health_tests.rs"]
+mod health_tests;
+```
+
+If the separate suite outgrows the project's file-length limit or becomes difficult to navigate, replace `health_tests.rs` with a directory of the same name and change the path to `health_tests/mod.rs`:
+
+```text
+src/routes/
+├── health.rs
+└── health_tests/
+    ├── mod.rs       # mod liveness; mod readiness;
+    ├── liveness.rs
+    └── readiness.rs
+```
+
+Split by behavior and put test files directly next to `mod.rs`. `cargo lint-arch` requires `<module>.rs` next to `<module>_tests.rs` or `<module>_tests/` under `src/` and rejects `<module>_tests/tests/mod.rs`. This validates paths, not Rust module declarations or file length. The `#[cfg(test)]` declaration keeps the suite out of production builds; it does not exempt separate files from the architecture scan.
+
+Keep integration tests under crate-root `tests/`. If an integration target needs multiple files, move `tests/<suite>.rs` to `tests/<suite>/main.rs` and declare the behavior modules from there.
+
 ## Service lifecycle
 
 1. **Start:** Load and validate configuration, initialize tracing, and initialize required dependencies with bounded waits. Assemble repositories, services, and routes before opening the HTTP listener. If a required dependency fails to initialize, report a safe diagnostic and exit without listening. Apply schema changes separately from server startup; see [Migration architecture](migrations.md).
