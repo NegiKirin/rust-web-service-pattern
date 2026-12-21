@@ -41,6 +41,10 @@ Use this reference to decide where a change belongs in a layered Axum service. T
 
 `<feature>` and `<policy>` are placeholders for module names. Add a feature file only in the layers that the feature uses; for example, a stateless endpoint may need only a route and handler.
 
+The eight layer directories above are the only production directories directly under `src/`. Keep modules as sibling `.rs` files within each layer. Use a direct `src/infrastructure/<adapter>/` directory with a `mod.rs` and sibling Rust files when an adapter needs multiple modules. Colocated unit test suites are the other directory exception. For example, `src/routes/v2/` and `src/repositories/queries/` are not valid; use module files in the existing layers instead.
+
+Keep parameterized runtime SQL in Rust repository modules. The source-layout lint rejects standalone `.sql` files anywhere under `src/repositories/`, including unit test suites, regardless of extension case. Crate-root `migrations/` remains available for versioned SQL migrations, and crate-root `tests/` is outside the source-layout scan.
+
 ## Module responsibilities
 
 | Module | Responsibility |
@@ -101,7 +105,7 @@ src/routes/
     └── readiness.rs
 ```
 
-Split by behavior and put test files directly next to `mod.rs`. `cargo lint-arch` requires `<module>.rs` next to `<module>_tests.rs` or `<module>_tests/` under `src/` and rejects `<module>_tests/tests/mod.rs`. This validates paths, not Rust module declarations or file length. The `#[cfg(test)]` declaration keeps the suite out of production builds; it does not exempt separate files from the architecture scan.
+Split by behavior and put test files directly next to `mod.rs`. `cargo lint-arch` requires `<module>.rs` next to `<module>_tests.rs` or `<module>_tests/` under `src/` and rejects subdirectories inside `<module>_tests/`, including `<module>_tests/tests/`. This validates paths, not Rust module declarations or file length. The `#[cfg(test)]` declaration keeps the suite out of production builds; it does not exempt separate files from the architecture scan.
 
 Keep integration tests under crate-root `tests/`. If an integration target needs multiple files, move `tests/<suite>.rs` to `tests/<suite>/main.rs` and declare the behavior modules from there.
 
