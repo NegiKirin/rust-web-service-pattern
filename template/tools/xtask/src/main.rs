@@ -32,11 +32,12 @@ fn main() -> ExitCode {
         }
     }
 
-    match check_test_layout(&root, &root.join("src")) {
+    let source = root.join("src");
+    match check_source_layout(&source, &source) {
         Ok(true) => {}
         Ok(false) => return ExitCode::FAILURE,
         Err(error) => {
-            eprintln!("Could not check unit test layout: {error}");
+            eprintln!("Could not check source layout: {error}");
             return ExitCode::FAILURE;
         }
     }
@@ -49,7 +50,18 @@ fn main() -> ExitCode {
     )
 }
 
-fn check_test_layout(root: &Path, directory: &Path) -> io::Result<bool> {
+const LAYERS: [&str; 8] = [
+    "domain",
+    "handlers",
+    "infrastructure",
+    "middleware",
+    "repositories",
+    "routes",
+    "services",
+    "utils",
+];
+
+fn check_source_layout(source: &Path, directory: &Path) -> io::Result<bool> {
     let mut valid = true;
     for entry in fs::read_dir(directory)? {
         let entry = entry?;
@@ -57,20 +69,20 @@ fn check_test_layout(root: &Path, directory: &Path) -> io::Result<bool> {
         let kind = entry.file_type()?;
         let name = entry.file_name();
         let name = name.to_str().unwrap_or_default();
-        let relative = path.strip_prefix(root).unwrap_or(&path);
+        let relative = path.strip_prefix(source).unwrap_or(&path);
+        let display = Path::new("src").join(relative);
 
-        if kind.is_file() && relative.ends_with("tests/mod.rs") {
-            let suite = relative.ancestors().nth(2).and_then(Path::file_name);
-            if suite
-                .and_then(|name| name.to_str())
-                .is_some_and(|name| name.ends_with("_tests"))
-            {
-                eprintln!(
-                    "{}: place test modules directly in the _tests directory",
-                    relative.display()
-                );
-                valid = false;
-            }
+        if !kind.is_dir()
+            && relative.starts_with("repositories")
+            && path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("sql"))
+        {
+            eprintln!(
+                "{}: SQL files are not allowed in repositories",
+                display.display()
+            );
+            valid = false;
         }
 
         let module = if kind.is_dir() {
@@ -81,25 +93,60 @@ fn check_test_layout(root: &Path, directory: &Path) -> io::Result<bool> {
             None
         };
         if let Some(module) = module {
-            let sibling = directory.join(format!("{module}.rs"));
-            let exists = match fs::symlink_metadata(&sibling) {
-                Ok(metadata) => metadata.is_file(),
-                Err(error) if error.kind() == io::ErrorKind::NotFound => false,
-                Err(error) => return Err(error),
-            };
-            if !exists {
-                eprintln!(
-                    "{}: requires a sibling {module}.rs file",
-                    relative.display()
-                );
+            if !is_regular_file(&directory.join(format!("{module}.rs")))? {
+                eprintln!("{}: requires a sibling {module}.rs file", display.display());
                 valid = false;
             }
         }
         if kind.is_dir() {
-            valid &= check_test_layout(root, &path)?;
+            if let Some(message) = directory_violation(&path, relative, name)? {
+                eprintln!("{}: {message}", display.display());
+                valid = false;
+            }
+            valid &= check_source_layout(source, &path)?;
         }
     }
     Ok(valid)
+}
+
+fn directory_violation(
+    path: &Path,
+    relative: &Path,
+    name: &str,
+) -> io::Result<Option<&'static str>> {
+    let depth = relative.components().count();
+    let in_infrastructure = relative.starts_with("infrastructure");
+    let parent_is_suite = relative
+        .parent()
+        .and_then(Path::file_name)
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.ends_with("_tests"));
+
+    if parent_is_suite {
+        return Ok(Some("place test modules directly in the _tests directory"));
+    }
+    if name.ends_with("_tests") && (depth <= 2 || (depth == 3 && in_infrastructure)) {
+        // The walker checks that the suite has a sibling source module.
+        return Ok(None);
+    }
+    if depth == 1 {
+        return Ok((!LAYERS.contains(&name)).then_some("not an approved source layer"));
+    }
+    if depth == 2 && in_infrastructure {
+        return Ok((!is_regular_file(&path.join("mod.rs"))?)
+            .then_some("infrastructure adapter directories require mod.rs"));
+    }
+    Ok(Some(
+        "keep source modules flat within their layer or adapter",
+    ))
+}
+
+fn is_regular_file(path: &Path) -> io::Result<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(metadata) => Ok(metadata.is_file()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    }
 }
 
 fn run(command: &mut Command, name: &str) -> ExitCode {
